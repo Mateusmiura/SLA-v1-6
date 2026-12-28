@@ -1754,6 +1754,16 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
 .dark160 #cloudStatus260.is-off{background:#1d2833;border-color:#344555;color:#9fb2c3}
 #cloudSaveBtn260{padding:5px 9px;font-size:12px}
 @media print{#fbAuthOverlay260,#cloudWrap260{display:none!important}}
+/* v2.6.1 · Filtro de Histórico por usuário/competência */
+.logFilter261{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;border-radius:8px;background:#f4f7fa;border:1px solid #d8e1eb;font-size:12.5px}
+.logFilter261 label{display:flex;align-items:center;gap:6px;font-weight:600;color:#143652}
+.logFilter261 select{padding:5px 8px;border:1px solid #c3d3e2;border-radius:6px;background:#fff;color:#14283b;font-size:12.5px;max-width:240px}
+.logCount261{margin-left:auto;font-size:12px;font-weight:600;color:#526b7e}
+.dark160 .logFilter261{background:#1b2e42;border-color:#314458}
+.dark160 .logFilter261 label{color:#d7e7f5}
+.dark160 .logFilter261 select{background:#122232;color:#e6eff6;border-color:#3b5369}
+.dark160 .logCount261{color:#9fb6ca}
+
 
 </style>
 </head>
@@ -1765,7 +1775,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       <div class="fbAuthHead260">
         <div>
           <h2 id="fbAuthTitle260">REGEA · Gestão Mensal de SLAs</h2>
-          <p>Cidade Center Norte · Acesso da equipe (v2.6.0)</p>
+          <p>Cidade Center Norte · Acesso da equipe (v2.6.1)</p>
         </div>
       </div>
       <div class="fbAuthField260">
@@ -1826,7 +1836,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       <div class="brand-badge" id="brandLogo"></div>
       <div class="brand-text">
         <h1>Gestão Mensal de SLAs — Cidade Center Norte</h1>
-        <p>Áreas contaminadas · v2.6.0</p>
+        <p>Áreas contaminadas · v2.6.1</p>
       </div>
     </div>
     <div class="top-controls">
@@ -1904,7 +1914,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         <button type="button" class="btn btn-green" id="confirmImportPreview240">Confirmar importação</button>
       </div>
     </dialog>
-    <dialog id="report" aria-labelledby="reportTitle"><h2 id="reportTitle"></h2><ul id="reportBody"></ul>
+    <dialog id="report" aria-labelledby="reportTitle"><h2 id="reportTitle"></h2><div id="reportFilter261" class="logFilter261" hidden><label>Usuário <select id="logUser261" aria-label="Filtrar histórico por usuário"></select></label><label>Competência <select id="logMonth261" aria-label="Filtrar histórico por competência"></select></label><span id="logCount261" class="logCount261"></span></div><ul id="reportBody"></ul>
       <div class="mbar"><form method="dialog"><button class="btn btn-outline">Fechar</button></form><button class="btn btn-blue" id="reportNext"></button></div>
     </dialog>
     <!-- ABA 1: LANÇAMENTO MENSAL -->
@@ -2158,10 +2168,10 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         </div>
         <div class="helpGuideGrid230">
           <article class="helpCard230" data-help-item data-tags="firebase nuvem login sincronizacao conflito offline firestore equipe sair">
-            <div class="helpCardHead230"><h4>☁️ Login e Sincronização em Nuvem (v2.6.0)</h4></div>
+            <div class="helpCardHead230"><h4>☁️ Login e Sincronização em Nuvem (v2.6.1)</h4></div>
             <ul>
               <li><strong>Acesso da equipe:</strong> login individual por E-mail e Senha (Firebase Authentication). Use <em>🔒 Sair / Bloquear</em> na barra superior para encerrar a sessão.</li>
-              <li><strong>Sincronização automática:</strong> edições são salvas no navegador e enviadas ao Cloud Firestore (<code>ccn_sla/base_oficial</code>) após 2s ou pelo botão <em>Salvar na nuvem</em>.</li>
+              <li><strong>Sincronização automática e snapshots:</strong> edições são enviadas ao Cloud Firestore (<code>ccn_sla/base_oficial</code>) após 2s ou pelo botão <em>Salvar na nuvem</em>; ao <em>Encerrar competência</em>, uma cópia congelada é gravada automaticamente em <code>ccn_sla/backup_AAAA-MM</code>.</li>
               <li><strong>Proteção contra conflitos:</strong> se outro colega gravar uma revisão mais nova, o app bloqueia a sobrescrita e permite <em>Recarregar versão da nuvem</em>, <em>Baixar Backup JSON</em> ou <em>Forçar envio</em>. Sem internet, funciona em modo offline local.</li>
             </ul>
           </article>
@@ -2170,7 +2180,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
             <ul>
               <li><strong>Tema (Claro / Escuro / Automático):</strong> altera apenas as telas de trabalho; os slides e o PDF permanecem sempre em folha branca.</li>
               <li><strong>Competência e + Novo Mês:</strong> alterna o mês em edição ou cria o mês seguinte clonando itens contínuos, todo o UD anterior ou iniciando em branco.</li>
-              <li><strong>Menu Dados:</strong> concentra o <em>Histórico</em> (até 500 alterações), o <em>Backup JSON</em> e a <em>Importação JSON</em>.</li>
+              <li><strong>Menu Dados:</strong> concentra o <em>Histórico</em> (até 500 alterações, com filtro por usuário e competência), o <em>Backup JSON</em> e a <em>Importação JSON</em>.</li>
             </ul>
           </article>
 
@@ -2214,7 +2224,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
             </div>
             <ul>
               <li><strong>Modelos Executivo e Clássico:</strong> gera automaticamente os slides 16:9 (metodologia, siglas, resumo, consolidado, individuais ou PC × UD lado a lado e média no fechamento).</li>
-              <li><strong>Controles de exibição:</strong> oculte mitigadas no UD, oculte descontos (%), ajuste etiquetas, escolha empreendimentos visíveis, use <em>⬆ Ocultar cabeçalho</em> (tecla <em>H</em>) para ampliar os slides sem tela cheia e gere o texto pronto para relatório/e-mail.</li>
+              <li><strong>Controles de exibição:</strong> oculte mitigadas no UD, oculte descontos (%), ajuste etiquetas, escolha empreendimentos visíveis, use <em>⬆ Ocultar cabeçalho</em> (tecla <em>H</em>) para ampliar os slides sem tela cheia e gere o texto pronto para relatório/e-mail. Suas preferências (incluindo <em>PC e UD lado a lado</em>, <em>Relatório</em> e janela da <em>Média</em>) ficam salvas neste navegador.</li>
               <li><strong>Saídas:</strong> apresente em tela cheia, exporte <em>PDF (16:9)</em>, baixe o slide em <em>PNG</em> (2244 × 1262 px) ou clique em <em>Copiar imagem</em> para colar direto com <em>Ctrl + V</em>.</li>
             </ul>
           </article>
@@ -3914,6 +3924,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         saveState(e.target.checked?'Mitigadas ocultas nos slides UD':'Mitigadas visíveis nos slides UD');
       }
         if(e.target.id==='hideMit'||displayKeys180.includes(e.target.id)){refresh180();return}
+        if(['side210','showReport','avgRange','avgOrder','avgDiff'].includes(e.target.id))saveSlidePrefs261();
         const previous=byId('deck').children[previewIndex]?.dataset.ent;
         previewIndex=0;renderSlides();
         if(['side210','deckFilter','individual'].includes(e.target.id)){
@@ -4639,15 +4650,50 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         return warnings;
       }
       function report(title,rows,next='',onNext=null){
+        byId('reportFilter261').hidden=true;
         byId('reportTitle').textContent=title;
         byId('reportBody').innerHTML=rows.length?rows.map(r=>`<li>${safe(r)}</li>`).join(''):'<li>Nenhuma pendência encontrada.</li>';
         byId('reportNext').hidden=!next;byId('reportNext').textContent=next;
         byId('reportNext').onclick=()=>{byId('report').close();onNext?.()};
         byId('report').showModal();byId('reportBody').scrollTop=0;
       }
+      function logUserOf261(r){
+        return r.user||(String(r.action||'').match(/^\[([^\]]+)\]/)?.[1]||'');
+      }
+      function renderFilteredLog261(){
+        const all=state.log.slice().reverse();
+        const u=byId('logUser261').value, m=byId('logMonth261').value;
+        const filtered=all.filter(r=>{
+          const ru=logUserOf261(r);
+          const okU=u==='all'||(u==='__local__'?!ru:ru===u);
+          const okM=m==='all'||r.month===m;
+          return okU&&okM;
+        });
+        byId('logCount261').textContent=all.length?`Exibindo ${filtered.length} de ${all.length}`:'0 registros';
+        byId('reportBody').innerHTML=filtered.length
+          ?filtered.map(r=>`<li>${safe(new Date(r.at).toLocaleString('pt-BR')+' · '+formatMonthShort(r.month)+' · '+r.action)}</li>`).join('')
+          :'<li>Nenhuma alteração encontrada para este filtro.</li>';
+        byId('reportBody').scrollTop=0;
+      }
+      byId('logUser261').onchange=byId('logMonth261').onchange=renderFilteredLog261;
       byId('showChanges').onclick=()=>{
-        const rows=state.log.slice().reverse().map(r=>new Date(r.at).toLocaleString('pt-BR')+' · '+formatMonthShort(r.month)+' · '+r.action);
-        report('Histórico de alterações',rows.length?rows:['Nenhuma alteração registrada nesta versão.']);
+        const all=state.log.slice().reverse();
+        const userCounts=new Map();let localCount=0;
+        const monthCounts=new Map();
+        for(const r of all){
+          const u=logUserOf261(r);
+          if(u)userCounts.set(u,(userCounts.get(u)||0)+1);else localCount++;
+          if(r.month)monthCounts.set(r.month,(monthCounts.get(r.month)||0)+1);
+        }
+        const uSel=byId('logUser261'),mSel=byId('logMonth261');
+        uSel.innerHTML=`<option value="all">Todos (${all.length})</option>`
+          +[...userCounts.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,n])=>`<option value="${safe(k)}">${safe(k)} (${n})</option>`).join('')
+          +(localCount?`<option value="__local__">Local / sem login (${localCount})</option>`:'');
+        mSel.innerHTML=`<option value="all">Todas (${all.length})</option>`
+          +[...monthCounts.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([k,n])=>`<option value="${safe(k)}">${formatMonthShort(k)} (${n})</option>`).join('');
+        report('Histórico de alterações',[]);
+        byId('reportFilter261').hidden=false;
+        renderFilteredLog261();
       };
       byId('checkMonth').onclick=()=>{
         const all=scope(),warnings=issues(all),bad=auditConsistency(all);
@@ -4677,7 +4723,27 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         report('Encerrar '+formatMonthFull(m)+'?',[...warnings,'O checklist e a matriz deste mês ficarão bloqueados até a reabertura. O encerramento limpa a fila de desfazer.'],'Confirmar encerramento',()=>{
           state.closed[m]={at:new Date().toISOString(),members:getActiveEnterprises().map(e=>({...e}))};
           if(!saveState('Competência encerrada',m,'',true))return;
-          restoreView();report('Competência encerrada',['Salve o backup JSON de '+formatMonthFull(m)+' antes de sair. A base local fica neste navegador.',byId('lastBackup').textContent],'Baixar backup',()=>byId('btnBackupJson').click());
+          restoreView();
+          const hasCloud=!!window.__SLA_CLOUD_USER__&&!!window.__SLA_CLOUD__?.saveClosedSnapshot;
+          report('Competência encerrada',[
+            hasCloud?`☁️ Gravando snapshot congelado na nuvem em ccn_sla/backup_${m}...`:'Salve o backup JSON de '+formatMonthFull(m)+' antes de sair. A base local fica neste navegador.',
+            'Você também pode baixar uma cópia local em JSON pelo botão abaixo.',
+            byId('lastBackup').textContent
+          ],'Baixar backup',()=>byId('btnBackupJson').click());
+          if(hasCloud){
+            window.__SLA_CLOUD__.saveClosedSnapshot(m).then(res=>{
+              const firstLi=byId('reportBody')?.firstElementChild;
+              if(res?.ok){
+                const okMsg=`☁️ Snapshot congelado salvo automaticamente na nuvem em ccn_sla/backup_${m} (${res.by} às ${res.time}).`;
+                if(byId('report').open&&firstLi&&firstLi.textContent.includes('backup_'+m))firstLi.textContent=okMsg;
+                showToast(okMsg);
+              }else if(res?.reason){
+                const errMsg=`⚠️ Competência encerrada, mas o snapshot em ccn_sla/backup_${m} não pôde ser gravado: ${res.reason}`;
+                if(byId('report').open&&firstLi&&firstLi.textContent.includes('backup_'+m))firstLi.textContent=errMsg;
+                showToast(errMsg,true);
+              }
+            });
+          }
         });
       };
       function validateExport(go,deckOnly=false){
@@ -5210,10 +5276,29 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       if(media160.addEventListener)media160.addEventListener('change',appearance160);
       document.fonts.ready.then(()=>{resizeEntry();if(byId('tab-slides').classList.contains('active'))renderSlides()});
 
+      function saveSlidePrefs261(){
+        try{
+          localStorage.setItem(STORAGE_KEY+'_slides261',JSON.stringify({
+            side210:byId('side210').checked,
+            showReport:byId('showReport').checked,
+            avgRange:byId('avgRange').value,
+            avgOrder:byId('avgOrder').value,
+            avgDiff:byId('avgDiff').checked
+          }));
+        }catch{}
+      }
       try{
         const settings=JSON.parse(localStorage.getItem(STORAGE_KEY+'_slides180')||'{}');
         for(const k of displayKeys180)if(typeof settings[k]==='boolean')byId(k).checked=settings[k];
         noPP180=settings.noPP180===true;
+      }catch{}
+      try{
+        const p261=JSON.parse(localStorage.getItem(STORAGE_KEY+'_slides261')||'{}');
+        if(typeof p261.side210==='boolean')byId('side210').checked=p261.side210;
+        if(typeof p261.showReport==='boolean')byId('showReport').checked=p261.showReport;
+        if(p261.avgRange&&[...byId('avgRange').options].some(o=>o.value===String(p261.avgRange)))byId('avgRange').value=String(p261.avgRange);
+        if(p261.avgOrder&&['asc','reg'].includes(p261.avgOrder))byId('avgOrder').value=p261.avgOrder;
+        if(typeof p261.avgDiff==='boolean')byId('avgDiff').checked=p261.avgDiff;
       }catch{}
       slidePrefs180();
 
@@ -5783,7 +5868,38 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       if(currentUser && !offlineMode) setBadge('ok', `☁️ Online (rev. ${cloudRevision ?? 0})`, 'Conexão restabelecida.');
     });
 
-    window.__SLA_CLOUD__ = { scheduleSave, saveNow: () => saveToCloud(false), reload: loadFromCloud };
+    async function saveClosedSnapshot(ym){
+      if(offlineMode || !db || !currentUser){
+        return { ok: false, reason: 'Modo offline ou usuário não autenticado.' };
+      }
+      if(!navigator.onLine){
+        return { ok: false, reason: 'Sem conexão com a internet (alteração mantida localmente).' };
+      }
+      if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+      await saveToCloud(false);
+      try{
+        const snapRef = fb.doc(db, DOC_COLLECTION, 'backup_' + ym);
+        const payload = window.__SLA_APP_BRIDGE__.getSerializedState();
+        const who = currentUser.email || currentUser.uid;
+        await fb.setDoc(snapRef, {
+          payload,
+          month: ym,
+          closedAt: fb.serverTimestamp(),
+          closedBy: who,
+          baseRevision: cloudRevision
+        });
+        return { ok: true, by: who.split('@')[0], time: fmtTime(new Date()) };
+      }catch(err){
+        console.error('Firestore closed snapshot error:', err);
+        const code = err?.code || '';
+        if(code.includes('permission-denied')){
+          return { ok: false, reason: 'Permissão negada no Firestore. Verifique se as Regras liberam ccn_sla/{docId}.' };
+        }
+        return { ok: false, reason: err?.message || 'Erro desconhecido ao gravar snapshot.' };
+      }
+    }
+
+    window.__SLA_CLOUD__ = { scheduleSave, saveNow: () => saveToCloud(false), reload: loadFromCloud, saveClosedSnapshot };
     initFirebase();
   </script>
 
