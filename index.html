@@ -1739,8 +1739,6 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
 .dark160 .fbAuthErr260{background:#3a1920;color:#ffb4be;border-color:#6e2a35}
 .fbAuthActions260{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 .fbAuthActions260 .btn-green{width:100%;padding:11px;font-size:14px;font-weight:600;justify-content:center}
-.fbAuthOffline260{background:transparent;border:0;color:#4d6b84;font-size:12.5px;cursor:pointer;text-decoration:underline;padding:4px}
-.dark160 .fbAuthOffline260{color:#9bb5cc}
 .fbAuthFoot260{margin-top:14px;font-size:11.5px;color:#6c8296;text-align:center}
 #cloudWrap260{display:inline-flex;align-items:center;gap:5px}
 #cloudStatus260{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid #cfe0ee;background:#f2f8fd;color:#1c476b;cursor:default;white-space:nowrap}
@@ -1775,7 +1773,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       <div class="fbAuthHead260">
         <div>
           <h2 id="fbAuthTitle260">REGEA · Gestão Mensal de SLAs</h2>
-          <p>Cidade Center Norte · Acesso da equipe (v2.6.1)</p>
+          <p>Cidade Center Norte · Acesso da equipe (v2.6.2)</p>
         </div>
       </div>
       <div class="fbAuthField260">
@@ -1789,7 +1787,6 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       <p id="fbAuthErr260" class="fbAuthErr260" hidden></p>
       <div class="fbAuthActions260">
         <button id="fbAuthSubmit260" type="submit" class="btn btn-green">Entrar</button>
-        <button id="fbOfflineBtn260" type="button" class="fbAuthOffline260">Continuar em modo offline local</button>
       </div>
       <div class="fbAuthFoot260">Acesso restrito a usuários cadastrados no Firebase Authentication.</div>
     </form>
@@ -1836,7 +1833,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       <div class="brand-badge" id="brandLogo"></div>
       <div class="brand-text">
         <h1>Gestão Mensal de SLAs — Cidade Center Norte</h1>
-        <p>Áreas contaminadas · v2.6.1</p>
+        <p>Áreas contaminadas · v2.6.2</p>
       </div>
     </div>
     <div class="top-controls">
@@ -2168,11 +2165,11 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         </div>
         <div class="helpGuideGrid230">
           <article class="helpCard230" data-help-item data-tags="firebase nuvem login sincronizacao conflito offline firestore equipe sair">
-            <div class="helpCardHead230"><h4>☁️ Login e Sincronização em Nuvem (v2.6.1)</h4></div>
+            <div class="helpCardHead230"><h4>☁️ Login e Sincronização em Nuvem (v2.6.2)</h4></div>
             <ul>
               <li><strong>Acesso da equipe:</strong> login individual por E-mail e Senha (Firebase Authentication). Use <em>🔒 Sair / Bloquear</em> na barra superior para encerrar a sessão.</li>
               <li><strong>Sincronização automática e snapshots:</strong> edições são enviadas ao Cloud Firestore (<code>ccn_sla/base_oficial</code>) após 2s ou pelo botão <em>Salvar na nuvem</em>; ao <em>Encerrar competência</em>, uma cópia congelada é gravada automaticamente em <code>ccn_sla/backup_AAAA-MM</code>.</li>
-              <li><strong>Proteção contra conflitos:</strong> se outro colega gravar uma revisão mais nova, o app bloqueia a sobrescrita e permite <em>Recarregar versão da nuvem</em>, <em>Baixar Backup JSON</em> ou <em>Forçar envio</em>. Sem internet, funciona em modo offline local.</li>
+              <li><strong>Proteção contra conflitos e reconexão:</strong> alterações locais ficam marcadas com sua revisão base até serem confirmadas na nuvem. Se houver conflito (inclusive ao reabrir ou reconectar), o app nunca sobrescreve silenciosamente — bloqueia o envio e permite <em>Recarregar versão da nuvem</em>, <em>Baixar Backup JSON</em> ou <em>Forçar envio</em>. Ao voltar a internet, pendências são reenviadas automaticamente.</li>
             </ul>
           </article>
           <article class="helpCard230" data-help-item data-tags="topo barra superior tema claro escuro automatico competencia novo mes exportar pdf dados historico backup importar json">
@@ -5539,7 +5536,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
     })();
   </script>
 
-  <!-- v2.6.0 · FIREBASE AUTH + CLOUD FIRESTORE SYNC -->
+  <!-- v2.6.2 · FIREBASE AUTH + CLOUD FIRESTORE SYNC (HARDENED) -->
   <script type="module">
     const FIREBASE_CONFIG = {
       apiKey: "AIzaSyCZokDV8Rg04iVXiICyin5F3TJuumkgTEM",
@@ -5553,6 +5550,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
 
     const DOC_COLLECTION = 'ccn_sla';
     const DOC_ID = 'base_oficial';
+    const CLOUD_META_KEY = 'regea_ccn_sla_app_v1_cloud_meta';
     const DEBOUNCE_MS = 2000;
 
     const $ = id => document.getElementById(id);
@@ -5562,7 +5560,6 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
     const passIn = $('fbPass260');
     const errEl = $('fbAuthErr260');
     const submitBtn = $('fbAuthSubmit260');
-    const offlineBtn = $('fbOfflineBtn260');
     const statusEl = $('cloudStatus260');
     const saveBtn = $('cloudSaveBtn260');
     const logoutBtn = $('gateLogout240');
@@ -5571,16 +5568,43 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
     const initDlg = $('cloudInitModal260');
 
     let auth = null, db = null, fb = null;
+    let initPromise = null;
     let currentUser = null;
+    let cloudLoaded = false;
     let cloudRevision = null;
     let lastUpdatedBy = '';
     let lastUpdatedAt = null;
-    let offlineMode = false;
     let saveTimer = null;
     let isSaving = false;
+    let activeSavePromise = null;
+    let needsResave = false;
     let hasRemoteUpdate = false;
     let unsubSnap = null;
     let pendingRemoteMeta = null;
+
+    function readCloudMeta(){
+      try{
+        const raw = localStorage.getItem(CLOUD_META_KEY);
+        if(!raw) return { dirty: false, baseRevision: null };
+        const parsed = JSON.parse(raw);
+        const rev = parsed?.baseRevision;
+        return {
+          dirty: parsed?.dirty === true,
+          baseRevision: (typeof rev === 'number' && Number.isFinite(rev)) ? rev : null
+        };
+      }catch{
+        return { dirty: false, baseRevision: null };
+      }
+    }
+    function writeCloudMeta(patch){
+      const cur = readCloudMeta();
+      const next = {
+        dirty: typeof patch.dirty === 'boolean' ? patch.dirty : cur.dirty,
+        baseRevision: patch.baseRevision !== undefined ? patch.baseRevision : cur.baseRevision
+      };
+      try{ localStorage.setItem(CLOUD_META_KEY, JSON.stringify(next)); }catch{}
+      return next;
+    }
 
     function fmtTime(dt){
       if(!dt) return '';
@@ -5603,80 +5627,97 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       errEl.textContent = msg;
       errEl.hidden = !msg;
     }
-    function enterOffline(reason){
-      offlineMode = true;
-      overlay.hidden = true;
-      saveBtn.hidden = true;
-      window.__SLA_CLOUD_USER__ = '';
-      setBadge('off', '⚡ Offline (salvo localmente)', reason || 'Modo offline local ativo.');
-      if(reason) window.__SLA_APP_BRIDGE__?.showToast?.(reason, false);
+    function openConflictModal(remoteMeta, introHtml){
+      pendingRemoteMeta = remoteMeta;
+      hasRemoteUpdate = true;
+      setBadge('warn', '⚠️ Conflito: atualização na nuvem', `Revisão ${remoteMeta.revision} por ${remoteMeta.updatedBy}. Clique para resolver.`);
+      conflictBody.innerHTML = introHtml;
+      if(!conflictDlg.open) conflictDlg.showModal();
     }
-
-    offlineBtn.addEventListener('click', () => {
-      enterOffline('Modo offline local ativado. Alterações salvas apenas neste navegador.');
-    });
 
     const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes('COLAR_AQUI');
 
     async function initFirebase(){
-      if(!isConfigured){
-        enterOffline('firebaseConfig não preenchido. Operando em modo offline local.');
-        return;
-      }
-      if(!navigator.onLine){
-        enterOffline('Sem conexão com a internet. Operando em modo offline local.');
-        return;
-      }
-      try{
-        const [appMod, authMod, fsMod] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-        ]);
-        fb = { ...appMod, ...authMod, ...fsMod };
-        const app = fb.initializeApp(FIREBASE_CONFIG);
-        auth = fb.getAuth(app);
-        db = fb.getFirestore(app);
-        await fb.setPersistence(auth, fb.browserLocalPersistence);
+      if(auth && db && fb) return true;
+      if(initPromise) return initPromise;
+      initPromise = (async () => {
+        if(!isConfigured){
+          overlay.hidden = false;
+          showAuthErr('Configuração do Firebase ausente. Contate o administrador.');
+          setBadge('off', '🔒 Firebase não configurado');
+          return false;
+        }
+        if(!navigator.onLine){
+          overlay.hidden = false;
+          showAuthErr('Sem conexão com a internet. Conecte-se para autenticar e sincronizar com a nuvem.');
+          setBadge('off', '⚡ Sem conexão');
+          return false;
+        }
+        try{
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+          ]);
+          fb = { ...appMod, ...authMod, ...fsMod };
+          const app = fb.initializeApp(FIREBASE_CONFIG);
+          auth = fb.getAuth(app);
+          db = fb.getFirestore(app);
+          await fb.setPersistence(auth, fb.browserLocalPersistence);
+          showAuthErr('');
 
-        fb.onAuthStateChanged(auth, async user => {
-          if(unsubSnap){ unsubSnap(); unsubSnap = null; }
-          currentUser = user;
-          if(!user){
-            window.__SLA_CLOUD_USER__ = '';
+          fb.onAuthStateChanged(auth, async user => {
+            if(unsubSnap){ unsubSnap(); unsubSnap = null; }
+            if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+            currentUser = user;
+            cloudLoaded = false;
             cloudRevision = null;
             hasRemoteUpdate = false;
-            saveBtn.hidden = true;
-            logoutBtn.hidden = true;
-            if(!offlineMode){
+            needsResave = false;
+            if(!user){
+              window.__SLA_CLOUD_USER__ = '';
+              saveBtn.hidden = true;
+              logoutBtn.hidden = true;
               overlay.hidden = false;
               setBadge('off', '🔒 Não autenticado');
               setTimeout(()=>emailIn.focus(), 50);
+              return;
             }
-            return;
-          }
-          offlineMode = false;
-          overlay.hidden = true;
-          window.__SLA_CLOUD_USER__ = user.email || user.uid;
-          logoutBtn.hidden = false;
-          logoutBtn.title = `Logado como ${user.email || user.uid} — clique para sair e bloquear`;
-          saveBtn.hidden = false;
-          await loadFromCloud();
-          startRealtimeWatch();
-        });
-      }catch(err){
-        console.error('Firebase init error:', err);
-        enterOffline('Não foi possível conectar ao Firebase. Operando em modo offline local.');
-      }
+            overlay.hidden = true;
+            window.__SLA_CLOUD_USER__ = user.email || user.uid;
+            logoutBtn.hidden = false;
+            logoutBtn.title = `Logado como ${user.email || user.uid} — clique para sair e bloquear`;
+            saveBtn.hidden = false;
+            await loadFromCloud(false);
+            if(cloudLoaded) startRealtimeWatch();
+          });
+          return true;
+        }catch(err){
+          console.error('Firebase init error:', err);
+          overlay.hidden = false;
+          showAuthErr('Não foi possível conectar ao Firebase. Verifique sua conexão e tente novamente.');
+          setBadge('off', '⚡ Erro de conexão');
+          return false;
+        }
+      })();
+      const ok = await initPromise;
+      if(!ok) initPromise = null;
+      return ok;
     }
 
     form.addEventListener('submit', async ev => {
       ev.preventDefault();
-      if(!auth || !fb) return showAuthErr('Firebase indisponível. Verifique sua conexão.');
       showAuthErr('');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Entrando...';
       try{
+        if(!auth || !fb){
+          const ready = await initFirebase();
+          if(!ready || !auth || !fb){
+            showAuthErr('Sem conexão com o Firebase. Verifique sua internet e tente novamente.');
+            return;
+          }
+        }
         await fb.signInWithEmailAndPassword(auth, emailIn.value.trim(), passIn.value);
         passIn.value = '';
       }catch(err){
@@ -5686,7 +5727,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
         }else if(code.includes('too-many-requests')){
           showAuthErr('Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.');
         }else if(code.includes('network-request-failed')){
-          showAuthErr('Sem conexão com a internet. Você pode usar o modo offline local.');
+          showAuthErr('Sem conexão com a internet. Verifique sua rede e tente novamente.');
         }else{
           showAuthErr('Erro ao entrar: ' + (err?.message || code));
         }
@@ -5699,9 +5740,12 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
     logoutBtn.addEventListener('click', async ev => {
       if(!auth || !currentUser) return;
       ev.stopImmediatePropagation();
-      const msg = window.__SLA_APP_BRIDGE__?.hasUnsavedChanges?.()
-        ? 'Há alterações recentes. Deseja encerrar sua sessão no Firebase agora?'
-        : `Encerrar a sessão de ${currentUser.email} neste dispositivo?`;
+      const meta = readCloudMeta();
+      const msg = meta.dirty
+        ? 'Há alterações locais ainda não enviadas para a nuvem. Deseja encerrar sua sessão mesmo assim?'
+        : (window.__SLA_APP_BRIDGE__?.hasUnsavedChanges?.()
+            ? 'Há alterações recentes. Deseja encerrar sua sessão no Firebase agora?'
+            : `Encerrar a sessão de ${currentUser.email} neste dispositivo?`);
       if(!confirm(msg)) return;
       if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
       try{
@@ -5712,36 +5756,74 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       }
     }, true);
 
-    async function loadFromCloud(){
-      if(!db || !currentUser) return;
+    async function loadFromCloud(forceOverwriteLocal = false){
+      if(!db || !currentUser) return { ok: false, reason: 'Usuário não autenticado.' };
+      if(!navigator.onLine){
+        setBadge('off', '⚡ Sem conexão (clique ao reconectar)', 'Sem conexão com a internet. Clique no selo quando a rede voltar.');
+        return { ok: false, reason: 'Sem conexão com a internet.' };
+      }
       setBadge('saving', '☁️ Carregando da nuvem...');
       try{
         const ref = fb.doc(db, DOC_COLLECTION, DOC_ID);
         const snap = await fb.getDoc(ref);
         if(!snap.exists()){
+          cloudLoaded = true;
           cloudRevision = 0;
+          hasRemoteUpdate = false;
           setBadge('warn', '☁️ Nuvem vazia (clique para publicar)', 'Nenhum documento encontrado em ccn_sla/base_oficial');
           if(!initDlg.open) initDlg.showModal();
-          return;
+          return { ok: true, empty: true };
         }
         const data = snap.data();
+        const srvRev = Number(data?.revision || 1);
+        const remoteMeta = {
+          revision: srvRev,
+          updatedBy: data?.updatedBy || 'equipe',
+          updatedAt: data?.updatedAt?.toDate ? data.updatedAt.toDate() : new Date()
+        };
+        const localMeta = readCloudMeta();
+
+        if(!forceOverwriteLocal && localMeta.dirty){
+          cloudLoaded = true;
+          if(localMeta.baseRevision !== null && localMeta.baseRevision === srvRev){
+            cloudRevision = srvRev;
+            lastUpdatedBy = remoteMeta.updatedBy;
+            lastUpdatedAt = remoteMeta.updatedAt;
+            hasRemoteUpdate = false;
+            window.__SLA_APP_BRIDGE__?.showToast?.('Alterações locais pendentes detectadas. Enviando para a nuvem...');
+            return await saveToCloud(false);
+          }
+          cloudRevision = localMeta.baseRevision;
+          openConflictModal(
+            remoteMeta,
+            `<p>Este navegador possui <strong>alterações locais ainda não enviadas</strong>${localMeta.baseRevision !== null ? ` (baseadas na Revisão ${localMeta.baseRevision})` : ''}.</p><p>Na nuvem existe a <strong>Revisão ${remoteMeta.revision}</strong>, salva por <strong>${remoteMeta.updatedBy}</strong> em <strong>${fmtDateTime(remoteMeta.updatedAt)}</strong>.</p><p>O carregamento automático foi bloqueado para não apagar seu trabalho local. Escolha como prosseguir:</p>`
+          );
+          return { ok: false, conflict: true };
+        }
+
         if(data?.payload){
           window.__SLA_APP_BRIDGE__.applyCloudState(data.payload);
         }
-        cloudRevision = Number(data?.revision || 1);
-        lastUpdatedBy = data?.updatedBy || 'equipe';
-        lastUpdatedAt = data?.updatedAt?.toDate ? data.updatedAt.toDate() : new Date();
+        cloudLoaded = true;
+        cloudRevision = srvRev;
+        lastUpdatedBy = remoteMeta.updatedBy;
+        lastUpdatedAt = remoteMeta.updatedAt;
         hasRemoteUpdate = false;
+        writeCloudMeta({ dirty: false, baseRevision: cloudRevision });
         setBadge('ok', `☁️ Sincronizado (${lastUpdatedBy.split('@')[0]} às ${fmtTime(lastUpdatedAt)})`, `Revisão ${cloudRevision} · Última gravação por ${lastUpdatedBy} em ${fmtDateTime(lastUpdatedAt)}`);
+        return { ok: true, revision: cloudRevision };
       }catch(err){
         console.error('Firestore load error:', err);
-        setBadge('off', '⚡ Offline (erro ao carregar)', err?.message || '');
-        window.__SLA_APP_BRIDGE__?.showToast?.('Não foi possível carregar da nuvem: ' + (err?.message || err), true);
+        cloudLoaded = false;
+        setBadge('warn', '⚠️ Erro ao carregar da nuvem (clique para tentar)', 'Envio bloqueado até carregar a revisão atual da nuvem. Detalhe: ' + (err?.message || err));
+        window.__SLA_APP_BRIDGE__?.showToast?.('Não foi possível carregar da nuvem. O envio foi bloqueado por segurança: ' + (err?.message || err), true);
+        return { ok: false, reason: err?.message || String(err) };
       }
     }
 
     function startRealtimeWatch(){
       if(!db || !currentUser) return;
+      if(unsubSnap){ unsubSnap(); unsubSnap = null; }
       const ref = fb.doc(db, DOC_COLLECTION, DOC_ID);
       unsubSnap = fb.onSnapshot(ref, snap => {
         if(!snap.exists() || isSaving) return;
@@ -5754,7 +5836,12 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
             updatedBy: data?.updatedBy || 'outro usuário',
             updatedAt: data?.updatedAt?.toDate ? data.updatedAt.toDate() : new Date()
           };
-          setBadge('warn', '⚠️ Atualização disponível na nuvem', `Revisão ${srvRev} salva por ${pendingRemoteMeta.updatedBy} em ${fmtDateTime(pendingRemoteMeta.updatedAt)}. Clique para recarregar.`);
+          const dirty = readCloudMeta().dirty;
+          setBadge(
+            'warn',
+            dirty ? '⚠️ Conflito: atualização na nuvem' : '⚠️ Atualização disponível na nuvem',
+            `Revisão ${srvRev} salva por ${pendingRemoteMeta.updatedBy} em ${fmtDateTime(pendingRemoteMeta.updatedAt)}. Clique para ${dirty ? 'resolver o conflito' : 'recarregar'}.`
+          );
         }
       }, err => {
         console.warn('onSnapshot error:', err);
@@ -5762,75 +5849,143 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
     }
 
     statusEl.addEventListener('click', async () => {
+      if(!currentUser) return;
+      if(!cloudLoaded){
+        const res = await loadFromCloud(false);
+        if(res?.ok && cloudLoaded) startRealtimeWatch();
+        return;
+      }
       if(hasRemoteUpdate){
-        if(confirm(`Há uma atualização mais recente na nuvem (salva por ${pendingRemoteMeta?.updatedBy || 'equipe'} em ${fmtDateTime(pendingRemoteMeta?.updatedAt)}). Recarregar agora?`)){
-          await loadFromCloud();
-          window.__SLA_APP_BRIDGE__?.showToast?.('Base atualizada com a versão da nuvem!');
+        if(readCloudMeta().dirty){
+          const rm = pendingRemoteMeta || { revision: '?', updatedBy: 'equipe', updatedAt: null };
+          openConflictModal(
+            rm,
+            `<p>Este navegador possui <strong>alterações locais ainda não enviadas</strong> e há uma revisão mais recente na nuvem (<strong>Revisão ${rm.revision}</strong> por <strong>${rm.updatedBy}</strong> em <strong>${fmtDateTime(rm.updatedAt)}</strong>).</p><p>Escolha como prosseguir:</p>`
+          );
+        }else if(confirm(`Há uma atualização mais recente na nuvem (salva por ${pendingRemoteMeta?.updatedBy || 'equipe'} em ${fmtDateTime(pendingRemoteMeta?.updatedAt)}). Recarregar agora?`)){
+          const res = await loadFromCloud(true);
+          if(res?.ok) window.__SLA_APP_BRIDGE__?.showToast?.('Base atualizada com a versão da nuvem!');
         }
-      }else if(cloudRevision === 0 && currentUser){
+      }else if(cloudRevision === 0){
         if(!initDlg.open) initDlg.showModal();
+      }else if(readCloudMeta().dirty){
+        if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+        await saveToCloud(false);
       }
     });
 
     async function saveToCloud(force = false){
-      if(offlineMode || !db || !currentUser) return;
-      if(!navigator.onLine){
-        setBadge('off', '⚡ Offline (salvo localmente)', 'Sem conexão. Salvo no navegador.');
-        return;
+      if(!db || !currentUser){
+        return { ok: false, reason: 'Usuário não autenticado.' };
       }
-      if(isSaving) return;
+      if(!navigator.onLine){
+        writeCloudMeta({ dirty: true });
+        setBadge('off', '⚡ Sem conexão (alterações locais pendentes)', 'Sem conexão com a internet. As edições serão enviadas automaticamente ao reconectar.');
+        return { ok: false, reason: 'Sem conexão com a internet.' };
+      }
+      if(!cloudLoaded){
+        writeCloudMeta({ dirty: true });
+        setBadge('warn', '⚠️ Nuvem não carregada (clique para reconectar)', 'O envio está bloqueado até que a versão atual da nuvem seja carregada.');
+        window.__SLA_APP_BRIDGE__?.showToast?.('Envio bloqueado: a base da nuvem ainda não foi carregada. Clique no selo da nuvem para reconectar.', true);
+        return { ok: false, reason: 'Base da nuvem ainda não carregada com sucesso.' };
+      }
+      if(isSaving){
+        needsResave = true;
+        writeCloudMeta({ dirty: true });
+        if(activeSavePromise) await activeSavePromise;
+        return await saveToCloud(force);
+      }
+
       isSaving = true;
+      needsResave = false;
       setBadge('saving', '☁️ Salvando...');
       const ref = fb.doc(db, DOC_COLLECTION, DOC_ID);
       const payload = window.__SLA_APP_BRIDGE__.getSerializedState();
-      try{
-        const result = await fb.runTransaction(db, async tx => {
-          const snap = await tx.get(ref);
-          const srvRev = snap.exists() ? Number(snap.data()?.revision || 0) : 0;
-          if(!force && cloudRevision !== null && srvRev > cloudRevision){
-            const d = snap.data();
-            const conflictErr = new Error('CONFLICT');
-            conflictErr.remote = {
-              revision: srvRev,
-              updatedBy: d?.updatedBy || 'outro usuário',
-              updatedAt: d?.updatedAt?.toDate ? d.updatedAt.toDate() : new Date()
-            };
-            throw conflictErr;
-          }
-          const nextRev = srvRev + 1;
-          tx.set(ref, {
-            payload,
-            revision: nextRev,
-            updatedAt: fb.serverTimestamp(),
-            updatedBy: currentUser.email || currentUser.uid
+
+      const run = (async () => {
+        try{
+          const result = await fb.runTransaction(db, async tx => {
+            const snap = await tx.get(ref);
+            const srvRev = snap.exists() ? Number(snap.data()?.revision || 0) : 0;
+            if(!force && (cloudRevision === null || srvRev > cloudRevision)){
+              const d = snap.data();
+              const conflictErr = new Error('CONFLICT');
+              conflictErr.remote = {
+                revision: srvRev,
+                updatedBy: d?.updatedBy || 'outro usuário',
+                updatedAt: d?.updatedAt?.toDate ? d.updatedAt.toDate() : new Date()
+              };
+              throw conflictErr;
+            }
+            const nextRev = srvRev + 1;
+            tx.set(ref, {
+              payload,
+              revision: nextRev,
+              updatedAt: fb.serverTimestamp(),
+              updatedBy: currentUser.email || currentUser.uid
+            });
+            return nextRev;
           });
-          return nextRev;
-        });
-        cloudRevision = result;
-        lastUpdatedBy = currentUser.email || currentUser.uid;
-        lastUpdatedAt = new Date();
-        hasRemoteUpdate = false;
-        window.__SLA_APP_BRIDGE__?.clearPending?.();
-        setBadge('ok', `☁️ Sincronizado (${lastUpdatedBy.split('@')[0]} às ${fmtTime(lastUpdatedAt)})`, `Revisão ${cloudRevision} · Última gravação por ${lastUpdatedBy} em ${fmtDateTime(lastUpdatedAt)}`);
-      }catch(err){
-        if(err?.message === 'CONFLICT' && err.remote){
-          pendingRemoteMeta = err.remote;
-          hasRemoteUpdate = true;
-          setBadge('warn', '⚠️ Conflito: atualização na nuvem', `Revisão ${err.remote.revision} por ${err.remote.updatedBy}`);
-          conflictBody.innerHTML = `<p>Enquanto você editava, <strong>${err.remote.updatedBy}</strong> salvou a <strong>Revisão ${err.remote.revision}</strong> em <strong>${fmtDateTime(err.remote.updatedAt)}</strong>.</p><p>A gravação automática foi bloqueada para evitar sobrescrever o trabalho da equipe. Escolha como prosseguir:</p>`;
-          if(!conflictDlg.open) conflictDlg.showModal();
-        }else{
-          console.error('Firestore save error:', err);
-          setBadge('off', '⚡ Offline (salvo localmente)', 'Erro ao salvar na nuvem: ' + (err?.message || err));
-          window.__SLA_APP_BRIDGE__?.showToast?.('Erro ao salvar na nuvem (alteração mantida localmente): ' + (err?.message || err), true);
+          cloudRevision = result;
+          lastUpdatedBy = currentUser.email || currentUser.uid;
+          lastUpdatedAt = new Date();
+          hasRemoteUpdate = false;
+          if(needsResave){
+            writeCloudMeta({ dirty: true, baseRevision: cloudRevision });
+            setBadge('saving', '☁️ Enviando alterações pendentes...');
+          }else{
+            writeCloudMeta({ dirty: false, baseRevision: cloudRevision });
+            window.__SLA_APP_BRIDGE__?.clearPending?.();
+            setBadge('ok', `☁️ Sincronizado (${lastUpdatedBy.split('@')[0]} às ${fmtTime(lastUpdatedAt)})`, `Revisão ${cloudRevision} · Última gravação por ${lastUpdatedBy} em ${fmtDateTime(lastUpdatedAt)}`);
+          }
+          return { ok: true, revision: cloudRevision };
+        }catch(err){
+          if(err?.message === 'CONFLICT' && err.remote){
+            needsResave = false;
+            writeCloudMeta({ dirty: true });
+            openConflictModal(
+              err.remote,
+              `<p>Enquanto você editava, <strong>${err.remote.updatedBy}</strong> salvou a <strong>Revisão ${err.remote.revision}</strong> em <strong>${fmtDateTime(err.remote.updatedAt)}</strong>.</p><p>A gravação automática foi bloqueada para evitar sobrescrever o trabalho da equipe. Escolha como prosseguir:</p>`
+            );
+            return { ok: false, conflict: true, reason: 'Conflito de revisão na nuvem.' };
+          }else{
+            console.error('Firestore save error:', err);
+            writeCloudMeta({ dirty: true });
+            setBadge('off', '⚡ Erro ao salvar (alterações locais pendentes)', 'Erro ao salvar na nuvem: ' + (err?.message || err));
+            window.__SLA_APP_BRIDGE__?.showToast?.('Erro ao salvar na nuvem (alteração mantida localmente): ' + (err?.message || err), true);
+            return { ok: false, reason: err?.message || String(err) };
+          }
+        }finally{
+          isSaving = false;
+          activeSavePromise = null;
+          if(needsResave && currentUser && navigator.onLine && cloudLoaded && !hasRemoteUpdate){
+            needsResave = false;
+            if(saveTimer) clearTimeout(saveTimer);
+            saveTimer = setTimeout(() => { saveTimer = null; saveToCloud(false); }, 400);
+          }
         }
-      }finally{
-        isSaving = false;
-      }
+      })();
+
+      activeSavePromise = run;
+      return await run;
     }
 
     function scheduleSave(){
-      if(offlineMode || !currentUser) return;
+      writeCloudMeta({ dirty: true });
+      if(!currentUser) return;
+      if(!navigator.onLine){
+        setBadge('off', '⚡ Sem conexão (alterações locais pendentes)', 'Sem conexão. Alterações serão enviadas automaticamente ao reconectar.');
+        return;
+      }
+      if(!cloudLoaded){
+        setBadge('warn', '⚠️ Nuvem não carregada (clique para reconectar)', 'Alteração salva localmente. Clique no selo para reconectar antes de enviar.');
+        return;
+      }
+      if(isSaving){
+        needsResave = true;
+        setBadge('saving', '☁️ Salvando alterações pendentes...');
+        return;
+      }
       if(saveTimer) clearTimeout(saveTimer);
       setBadge('saving', '☁️ Aguardando envio...');
       saveTimer = setTimeout(() => { saveTimer = null; saveToCloud(false); }, DEBOUNCE_MS);
@@ -5844,39 +5999,80 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
     $('cloudConflictBackup260').addEventListener('click', () => window.__SLA_APP_BRIDGE__?.triggerBackupDownload?.());
     $('cloudConflictReload260').addEventListener('click', async () => {
       conflictDlg.close();
-      await loadFromCloud();
-      window.__SLA_APP_BRIDGE__?.showToast?.('Versão da nuvem carregada com sucesso!');
+      const res = await loadFromCloud(true);
+      if(res?.ok){
+        if(!unsubSnap) startRealtimeWatch();
+        window.__SLA_APP_BRIDGE__?.showToast?.('Versão da nuvem carregada com sucesso!');
+      }
     });
     $('cloudConflictForce260').addEventListener('click', async () => {
       if(!confirm('Tem certeza que deseja sobrescrever a versão da nuvem com a sua versão local?')) return;
       conflictDlg.close();
-      await saveToCloud(true);
-      window.__SLA_APP_BRIDGE__?.showToast?.('Sua versão foi enviada para a nuvem.');
+      const res = await saveToCloud(true);
+      if(res?.ok){
+        if(!unsubSnap) startRealtimeWatch();
+        window.__SLA_APP_BRIDGE__?.showToast?.(`Sua versão foi enviada para a nuvem (Revisão ${res.revision}).`);
+      }
     });
 
     $('cloudInitLater260').addEventListener('click', () => initDlg.close());
     $('cloudInitPublish260').addEventListener('click', async () => {
       initDlg.close();
-      await saveToCloud(true);
-      window.__SLA_APP_BRIDGE__?.showToast?.('Base local publicada na nuvem (Revisão 1)!');
+      const res = await saveToCloud(true);
+      if(res?.ok){
+        if(!unsubSnap) startRealtimeWatch();
+        window.__SLA_APP_BRIDGE__?.showToast?.(`Base local publicada na nuvem (Revisão ${res.revision})!`);
+      }
     });
 
     window.addEventListener('offline', () => {
-      if(currentUser) setBadge('off', '⚡ Offline (salvo localmente)', 'Conexão perdida. Alterações salvas no navegador.');
+      if(currentUser){
+        const dirty = readCloudMeta().dirty;
+        setBadge('off', dirty ? '⚡ Sem conexão (alterações locais pendentes)' : '⚡ Sem conexão', 'Conexão perdida. Alterações ficam salvas no navegador até reconectar.');
+      }
     });
-    window.addEventListener('online', () => {
-      if(currentUser && !offlineMode) setBadge('ok', `☁️ Online (rev. ${cloudRevision ?? 0})`, 'Conexão restabelecida.');
+    window.addEventListener('online', async () => {
+      if(!auth){
+        await initFirebase();
+        return;
+      }
+      if(!currentUser) return;
+      if(!cloudLoaded){
+        const res = await loadFromCloud(false);
+        if(res?.ok && cloudLoaded) startRealtimeWatch();
+        return;
+      }
+      if(readCloudMeta().dirty){
+        setBadge('saving', '☁️ Reconectado — enviando pendências...');
+        if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
+        await saveToCloud(false);
+      }else if(hasRemoteUpdate){
+        setBadge('warn', '⚠️ Atualização disponível na nuvem', 'Conexão restabelecida. Clique para recarregar a revisão mais nova.');
+      }else{
+        setBadge('ok', `☁️ Sincronizado (rev. ${cloudRevision ?? 0})`, 'Conexão restabelecida.');
+      }
     });
 
     async function saveClosedSnapshot(ym){
-      if(offlineMode || !db || !currentUser){
-        return { ok: false, reason: 'Modo offline ou usuário não autenticado.' };
+      if(!db || !currentUser){
+        return { ok: false, reason: 'Usuário não autenticado.' };
       }
       if(!navigator.onLine){
         return { ok: false, reason: 'Sem conexão com a internet (alteração mantida localmente).' };
       }
+      if(!cloudLoaded){
+        return { ok: false, reason: 'A base da nuvem ainda não foi carregada com sucesso.' };
+      }
       if(saveTimer){ clearTimeout(saveTimer); saveTimer = null; }
-      await saveToCloud(false);
+      const saveRes = await saveToCloud(false);
+      if(!saveRes?.ok){
+        return {
+          ok: false,
+          reason: saveRes?.conflict
+            ? 'Conflito na base oficial — resolva o conflito antes de gravar o snapshot.'
+            : (saveRes?.reason || 'Falha ao sincronizar a base oficial antes do snapshot.')
+        };
+      }
       try{
         const snapRef = fb.doc(db, DOC_COLLECTION, 'backup_' + ym);
         const payload = window.__SLA_APP_BRIDGE__.getSerializedState();
@@ -5886,7 +6082,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
           month: ym,
           closedAt: fb.serverTimestamp(),
           closedBy: who,
-          baseRevision: cloudRevision
+          baseRevision: saveRes.revision ?? cloudRevision
         });
         return { ok: true, by: who.split('@')[0], time: fmtTime(new Date()) };
       }catch(err){
@@ -5899,7 +6095,7 @@ mark.hl230{background:#fef08a;color:#0f172a;padding:0 2px;border-radius:2px}
       }
     }
 
-    window.__SLA_CLOUD__ = { scheduleSave, saveNow: () => saveToCloud(false), reload: loadFromCloud, saveClosedSnapshot };
+    window.__SLA_CLOUD__ = { scheduleSave, saveNow: () => saveToCloud(false), reload: () => loadFromCloud(false), saveClosedSnapshot };
     initFirebase();
   </script>
 
